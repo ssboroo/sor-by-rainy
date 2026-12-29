@@ -1,0 +1,55 @@
+name: Sor desktop installers
+on:
+  workflow_dispatch:
+  push:
+    branches: [rainy-minimal]
+permissions:
+  contents: read
+jobs:
+  installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: --bundles nsis,msi
+          - os: macos-latest
+            args: --target universal-apple-darwin --bundles app,dmg
+          - os: ubuntu-22.04
+            args: --bundles deb,rpm,appimage
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - if: runner.os == 'Linux'
+        run: bash scripts/linux-deps.sh && sudo apt-get install -y rpm
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about@0.9.3
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm check-types
+      - run: cargo test --workspace --lib --locked
+      - run: pnpm --filter @apps/desktop build:web
+      - run: pnpm notices
+      - run: pnpm build --config src-tauri/tauri.installers.conf.json ${{ matrix.args }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Sor-by-Rainy-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            target/**/bundle/nsis/*.exe
+            target/**/bundle/msi/*.msi
+            target/**/bundle/dmg/*.dmg
+            target/**/bundle/deb/*.deb
+            target/**/bundle/rpm/*.rpm
+            target/**/bundle/appimage/*.AppImage
+            LICENSE
+            NOTICE
+            THIRD_PARTY_NOTICES.md

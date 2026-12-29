@@ -24,7 +24,7 @@ const NavButton = ({ item, active, collapsed, onSelect }: NavButtonProps) => {
       aria-label={collapsed ? item.label : undefined}
       onClick={onSelect}
       className={cn(
-        "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] text-foreground/80 transition-colors outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "flex h-9 items-center gap-2.5 rounded-xl px-3 text-[14px] text-foreground/80 transition-colors outline-none hover:bg-foreground/5 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
         active && "bg-accent font-semibold text-accent-foreground hover:bg-accent",
       )}
     >
@@ -66,14 +66,16 @@ export const Sidebar = ({
   <aside
     className={cn(
       "flex shrink-0 flex-col overflow-hidden transition-[width] duration-200",
-      collapsed ? "w-15" : "w-58",
+      collapsed ? "w-15" : "w-64",
     )}
   >
-    <div data-tauri-drag-region="deep" className="flex h-18 items-center gap-2.5 px-3">
-      <Logo className="size-9" />
+    <div data-tauri-drag-region="deep" className="flex h-21 items-center gap-2.5 px-3">
+      <Logo className="size-11" />
       {collapsed ? null : (
         <div className="flex flex-col items-start gap-1">
-          <span className="font-display text-[15px] leading-none font-bold">Sor by Rainy</span>
+          <span className="font-display text-[22px] leading-none font-bold">
+            Sor <small className="text-sm font-normal text-muted-foreground">by Rainy</small>
+          </span>
           <StatusPill />
         </div>
       )}

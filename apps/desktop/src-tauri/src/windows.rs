@@ -32,7 +32,7 @@ pub fn create_hud(app: &AppHandle) -> tauri::Result<HudSurface> {
 
 /// Shows the settings window at `route` (e.g. `settings/languages`, `onboarding`).
 pub fn open_main(app: &AppHandle, route: Option<&str>) {
-    let route = route.unwrap_or("settings/general");
+    let route = route.unwrap_or("settings/dictation");
     if let Some(window) = app.get_webview_window(MAIN) {
         let _ = window.emit(NAVIGATE, route);
         let _ = window.unminimize();

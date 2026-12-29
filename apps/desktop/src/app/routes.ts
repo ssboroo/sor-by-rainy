@@ -2,6 +2,7 @@ import { z } from "zod";
 
 /** Every settings page, in sidebar order. */
 export const SETTINGS_PAGES = [
+  "dictation",
   "general",
   "hotkey",
   "microphone",

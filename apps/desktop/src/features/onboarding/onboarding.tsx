@@ -29,7 +29,7 @@ export const Onboarding = ({ navigate }: { navigate: (r: Route) => void }) => {
   const complete = (openSettings: boolean) => {
     update((s) => ({ ...s, onboardingDone: true }));
     if (openSettings || !isTauri()) {
-      navigate({ name: "settings", page: "general" });
+      navigate({ name: "settings", page: "dictation" });
       return;
     }
     void getCurrentWindow().close();

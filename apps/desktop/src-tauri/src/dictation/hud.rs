@@ -9,7 +9,7 @@ use tauri::{AppHandle, Emitter};
 
 use super::hud_surface::HudSurface;
 use crate::events::{HUD_EVENT, HUD_LEVELS, HudMessage};
-use crate::windows::HUD;
+use crate::windows::{HUD, MAIN};
 
 /// How long each final state stays visible.
 fn ttl(event: &HudEvent) -> Option<u32> {
@@ -64,7 +64,9 @@ impl Hud {
     /// Sends a state to the HUD; a final state hides it after its time unless a new recording started.
     pub fn emit(&self, event: HudEvent) {
         let ttl_ms = ttl(&event);
-        let _ = self.app.emit_to(HUD, HUD_EVENT, HudMessage { event, ttl_ms });
+        let message = HudMessage { event, ttl_ms };
+        let _ = self.app.emit_to(HUD, HUD_EVENT, &message);
+        let _ = self.app.emit_to(MAIN, HUD_EVENT, &message);
         let Some(ms) = ttl_ms else { return };
         let generation = self.generation.load(Ordering::Relaxed);
         let current = std::sync::Arc::clone(&self.generation);
@@ -87,5 +89,6 @@ impl Hud {
 
     pub fn levels(&self, bars: &[f32]) {
         let _ = self.app.emit_to(HUD, HUD_LEVELS, bars);
+        let _ = self.app.emit_to(MAIN, HUD_LEVELS, bars);
     }
 }

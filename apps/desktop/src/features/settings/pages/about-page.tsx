@@ -39,6 +39,20 @@ export const AboutPage = () => {
         </div>
         <UpdateAction />
       </Card>
+      <SettingsSection title="Холбоо барих">
+        <Card className="selectable grid gap-4 p-5 text-sm">
+          {[
+            ["Цахим шуудан", "business@rainy.studio"],
+            ["Telegram", "@boroobro"],
+            ["Утас", "90220101"],
+          ].map(([label, value]) => (
+            <div key={label} className="flex flex-wrap justify-between gap-2">
+              <span className="text-muted-foreground">{label}</span>
+              <strong className="font-medium">{value}</strong>
+            </div>
+          ))}
+        </Card>
+      </SettingsSection>
       <SettingsSection title="Төсөл">
         <SettingRow
           label="Эх код"

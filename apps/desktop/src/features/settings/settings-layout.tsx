@@ -1,3 +1,4 @@
+import { DictationPage } from "./pages/dictation-page";
 import { useEffect, useRef, useState } from "react";
 import type { Route, SettingsPage } from "@/app/routes";
 import { DictionaryPage } from "@/features/dictionary/dictionary-page";
@@ -19,6 +20,7 @@ import { Sidebar } from "./sidebar";
 import { TopBar } from "./top-bar";
 
 const PAGES: Record<SettingsPage, () => React.JSX.Element> = {
+  dictation: DictationPage,
   general: GeneralPage,
   hotkey: HotkeyPage,
   microphone: MicrophonePage,
@@ -60,7 +62,7 @@ export const SettingsLayout = ({
         />
         <main
           ref={scroller}
-          className="me-2 mb-2 flex-1 overflow-y-auto rounded-2xl border bg-background shadow-sm"
+          className="flex-1 overflow-y-auto rounded-tl-2xl border-t border-l bg-background"
         >
           <div className="mx-auto flex max-w-3xl flex-col gap-7 px-8 py-7">
             <SetupBanner page={page} navigate={navigate} />

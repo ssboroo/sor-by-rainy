@@ -1,4 +1,5 @@
 import {
+  AudioLinesIcon,
   BookTextIcon,
   CpuIcon,
   HistoryIcon,
@@ -31,6 +32,7 @@ export const NAV: readonly NavGroup[] = [
   {
     title: "Яриа",
     items: [
+      { page: "dictation", label: "Яриа бичих", icon: AudioLinesIcon },
       { page: "general", label: "Ерөнхий", icon: SlidersHorizontalIcon },
       { page: "hotkey", label: "Товчны хослол", icon: KeyboardIcon },
       { page: "microphone", label: "Микрофон", icon: MicIcon },

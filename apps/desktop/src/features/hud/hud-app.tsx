@@ -27,10 +27,10 @@ const FINAL_ICONS = {
 } as const;
 
 const TONES: Record<HudFinal["tone"], string> = {
-  success: "bg-emerald-400/15 text-emerald-300",
-  info: "bg-sky-400/15 text-sky-300",
-  muted: "bg-white/10 text-white/70",
-  danger: "bg-rose-400/15 text-rose-300",
+  success: "bg-emerald-400/15 text-success",
+  info: "bg-sky-400/15 text-brand-from",
+  muted: "bg-primary/10 text-foreground/70",
+  danger: "bg-rose-400/15 text-destructive",
 };
 
 const useLevels = () => {
@@ -122,9 +122,9 @@ const LangChip = ({ view }: { view: HudView }) => (
     title="Энэ програмын хэлийг өөрчлөх"
     onClick={() => void call("cycleLanguage")}
     className={cn(
-      "inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-white/10 px-2 text-[11px] font-semibold tracking-wide text-white/85 uppercase transition-colors enabled:hover:bg-white/20",
+      "inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2 text-[11px] font-semibold tracking-wide text-foreground/85 uppercase transition-colors enabled:hover:bg-primary/20",
       view.switches > 0 && "animate-in zoom-in-75 duration-300 bg-primary/25 text-brand-from",
-      view.lang === null && "text-white/60",
+      view.lang === null && "text-foreground/60",
     )}
   >
     {view.pinned ? <PinIcon className="size-3" /> : null}
@@ -136,16 +136,16 @@ const LiveText = ({ view }: { view: HudView }) => {
   const empty = view.committed === "" && view.open === "" && view.tail === "";
   if (empty) {
     return (
-      <span className="text-white/55">
+      <span className="text-foreground/55">
         {view.phase === "processing" ? "Дуусгаж байна…" : "Сонсож байна… Одоо ярина уу"}
       </span>
     );
   }
   return (
     <span className="whitespace-pre">
-      <span className="text-white">{view.committed}</span>
-      {view.open === "" ? null : <span className="text-white/70"> {view.open}</span>}
-      {view.tail === "" ? null : <span className="text-white/40"> {view.tail}</span>}
+      <span className="text-foreground">{view.committed}</span>
+      {view.open === "" ? null : <span className="text-foreground/70"> {view.open}</span>}
+      {view.tail === "" ? null : <span className="text-foreground/40"> {view.tail}</span>}
     </span>
   );
 };
@@ -173,14 +173,14 @@ const Live = ({ view, levels }: { view: HudView; levels: number[] }) => (
     </div>
     <div className="flex shrink-0 items-center gap-1.5">
       {view.locked ? (
-        <LockIcon className="size-3.5 text-white/60" aria-label="Гар чөлөөтэй" />
+        <LockIcon className="size-3.5 text-foreground/60" aria-label="Гар чөлөөтэй" />
       ) : null}
       <LangChip view={view} />
       <button
         type="button"
         aria-label="Цуцлах"
         onClick={() => void call("hudCancel")}
-        className="grid size-7 place-items-center rounded-full text-white/55 transition-colors hover:bg-white/10 hover:text-white"
+        className="grid size-7 place-items-center rounded-full text-foreground/55 transition-colors hover:bg-primary/10 hover:text-foreground"
       >
         <XIcon className="size-4" />
       </button>
@@ -198,9 +198,9 @@ const Final = ({ final }: { final: HudFinal }) => {
         <Icon className="size-4" strokeWidth={2.5} />
       </span>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-[13.5px] font-medium text-white">{final.title}</span>
+        <span className="truncate text-[13.5px] font-medium text-foreground">{final.title}</span>
         {final.detail === null ? null : (
-          <span className="truncate text-[12px] text-white/55" dir="auto">
+          <span className="truncate text-[12px] text-foreground/55" dir="auto">
             {final.detail}
           </span>
         )}
@@ -220,7 +220,7 @@ export const HudApp = () => {
         role="status"
         aria-live="polite"
         className={cn(
-          "flex h-14 w-full items-center gap-3 rounded-full bg-zinc-900/92 ps-3 pe-2.5 text-white shadow-[0_10px_30px_-6px_rgba(0,0,0,0.55)] ring-1 ring-white/10 backdrop-blur-xl transition-[opacity,transform] duration-200",
+          "flex h-14 w-full items-center gap-3 rounded-full bg-card ps-3 pe-2.5 text-foreground shadow-[0_10px_30px_-6px_rgba(15,35,70,0.18)] ring-1 ring-border backdrop-blur-xl transition-[opacity,transform] duration-200",
           leaving ? "scale-[0.97] opacity-0" : "scale-100 opacity-100",
         )}
       >
