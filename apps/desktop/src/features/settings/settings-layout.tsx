@@ -1,4 +1,3 @@
-import { DictationPage } from "./pages/dictation-page";
 import { useEffect, useRef, useState } from "react";
 import type { Route, SettingsPage } from "@/app/routes";
 import { DictionaryPage } from "@/features/dictionary/dictionary-page";
@@ -11,6 +10,7 @@ import { useApp } from "@/shared/state/app-store";
 import { Callout } from "@/shared/ui/callout";
 import { AboutPage } from "./pages/about-page";
 import { AdvancedPage } from "./pages/advanced-page";
+import { DictationPage } from "./pages/dictation-page";
 import { GeneralPage } from "./pages/general-page";
 import { InsertionPage } from "./pages/insertion-page";
 import { PrivacyPage } from "./pages/privacy-page";
