@@ -1,0 +1,18 @@
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+<Product Id="*" Name="Sor by Rainy" Language="1033" Version="0.5.0" Manufacturer="Rainy" UpgradeCode="34ab7ccb-b1a3-45b9-bfa5-b9d67368cda7">
+<Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine"/>
+<MajorUpgrade DowngradeErrorMessage="A newer version is installed."/>
+<Media Id="1" Cabinet="Sor.cab" EmbedCab="yes"/>
+<Directory Id="TARGETDIR" Name="SourceDir">
+<Directory Id="ProgramFiles64Folder"><Directory Id="INSTALLDIR" Name="Sor by Rainy">
+<Component Id="SorApp" Guid="905175ed-68cf-49fd-b418-355b1555f62c" Win64="yes">
+<File Id="SorExe" Name="Sor.exe" Source="Sor.exe" KeyPath="yes">
+<Shortcut Id="SorStart" Directory="ProgramMenuFolder" Name="Sor by Rainy" WorkingDirectory="INSTALLDIR" Advertise="yes"/>
+</File>
+<File Id="GPL" Source="LICENSE"/><File Id="Notice" Source="NOTICE"/><File Id="Other" Source="THIRD_PARTY_NOTICES.md"/>
+</Component>
+</Directory></Directory>
+<Directory Id="ProgramMenuFolder"/>
+</Directory>
+<Feature Id="Main" Title="Sor by Rainy" Level="1"><ComponentRef Id="SorApp"/></Feature>
+</Product></Wix>

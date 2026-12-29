@@ -5,6 +5,12 @@
 **Нийтлэгч — Rainy**  
 Монгол орчуулга ба Rainy-ийн шинэ өөрчлөлтүүд © 2026 Rainy. [Эрхийн мэдэгдэл](NOTICE) · [GPL-3.0-or-later](LICENSE)
 
+## Rainy Minimal
+
+[Суулгах болон бүтээх заавар](packaging/README.md) · [Суулгагч бүтээх](.github/workflows/installers.yml)
+
+Програмын тухай хэсэгт business@rainy.studio, Telegram @boroobro, 90220101 хаягаар холбогдох мэдээлэл бий.
+
 ## Эхлэх
 
 1. Микрофоноо сонгож, ашиглах зөвшөөрөл өгнө.

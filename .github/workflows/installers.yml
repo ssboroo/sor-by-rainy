@@ -2,7 +2,7 @@ name: Sor desktop installers
 on:
   workflow_dispatch:
   push:
-    branches: [rainy-minimal]
+    branches: [main, rainy-minimal]
 permissions:
   contents: read
 jobs:
