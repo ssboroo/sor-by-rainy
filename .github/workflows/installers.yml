@@ -2,7 +2,7 @@ name: Sor desktop installers
 on:
   workflow_dispatch:
   push:
-    branches: [main, rainy-minimal]
+    branches: [sor-v0.5.1]
 permissions:
   contents: read
 jobs:
@@ -38,7 +38,19 @@ jobs:
       - run: cargo test --workspace --lib --locked
       - run: pnpm --filter @apps/desktop build:web
       - run: pnpm notices
+      - name: Render installer artwork with Rainy logo and support email
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/installer-art.ps1
       - run: pnpm build --config src-tauri/tauri.installers.conf.json ${{ matrix.args }}
+      - name: Package the universal application for the updater
+        if: runner.os == 'macOS'
+        working-directory: target/universal-apple-darwin/release/bundle/macos
+        run: |
+          set -eu
+          codesign --verify --deep --strict "Sor by Rainy.app"
+          lipo "Sor by Rainy.app/Contents/MacOS/sayra" -verify_arch x86_64 arm64
+          COPYFILE_DISABLE=1 tar -czf Sor-by-Rainy-macos-universal.app.tar.gz "Sor by Rainy.app"
       - uses: actions/upload-artifact@v7
         with:
           name: Sor-by-Rainy-${{ runner.os }}
@@ -47,6 +59,7 @@ jobs:
             target/**/bundle/nsis/*.exe
             target/**/bundle/msi/*.msi
             target/**/bundle/dmg/*.dmg
+            target/**/bundle/macos/*.app.tar.gz
             target/**/bundle/deb/*.deb
             target/**/bundle/rpm/*.rpm
             target/**/bundle/appimage/*.AppImage

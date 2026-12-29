@@ -18,9 +18,11 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkyRjkzRkIzMDM4QUQ1QTIKUldTaTFZb0Rzei81a29kaWdxd2MwK3ZwSUVpYlJYRDZJUWNUaU5yTUhkTk91ZkhhRTNMb2VWM1IK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDFBN0Q0RUEyODY1MTI1NTcKUldSWEpWR0dvazU5R3VmdnluUkRrYjAvanNCbk8yVkpab1QrZ1UvbHRsQnMvSWtzb2Y1Z3Erdm8K",
       "endpoints": ["https://github.com/ssboroo/sor-by-rainy/releases/latest/download/latest.json"],
-      "windows": { "installMode": "quiet" }
+      "windows": {
+        "installMode": "quiet"
+      }
     }
   },
   "bundle": {
@@ -30,11 +32,32 @@
     "copyright": "GPL-3.0-or-later",
     "category": "Productivity",
     "shortDescription": "Олон хэлний яриаг бичвэр болгох програм",
-    "licenseFile": "../../../LICENSE",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
     "windows": {
-      "nsis": { "installMode": "currentUser" },
-      "webviewInstallMode": { "type": "downloadBootstrapper" }
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Mongolian"],
+        "customLanguageFiles": {
+          "Mongolian": "installer/Mongolian.nsh"
+        },
+        "installerHooks": "installer/Welcome.nsh",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "installer/header.bmp",
+        "sidebarImage": "installer/sidebar.bmp"
+      },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "wix": {
+        "language": {
+          "en-US": {
+            "localePath": "installer/Sor.wxl"
+          }
+        },
+        "bannerPath": "installer/banner.bmp",
+        "dialogImagePath": "installer/dialog.bmp"
+      }
     }
   }
 }
