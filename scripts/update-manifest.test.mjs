@@ -6,9 +6,10 @@ import { after, before, test } from "node:test";
 import { buildManifest } from "./update-manifest.mjs";
 
 const SIGNED = [
-  "Sayra-windows-x64-setup.exe",
-  "Sayra-linux-x64.AppImage",
-  "Sayra-macos-universal.app.tar.gz",
+  "Sor-by-Rainy-windows-x64.msi",
+  "Sor-by-Rainy-windows-x64-setup.exe",
+  "Sor-by-Rainy-linux-x64.AppImage",
+  "Sor-by-Rainy-macos-universal.app.tar.gz",
 ];
 let directory;
 
@@ -24,8 +25,8 @@ test("lists every system with its signature and the tag's download link", async 
   assert.equal(manifest.version, "1.2.3");
   assert.deepEqual(manifest.platforms["darwin-aarch64"], manifest.platforms["darwin-x86_64"]);
   assert.deepEqual(manifest.platforms["windows-x86_64"], {
-    signature: "sig Sayra-windows-x64-setup.exe",
-    url: "https://github.com/Aryan-mor/sayra/releases/download/v1.2.3/Sayra-windows-x64-setup.exe",
+    signature: "sig Sor-by-Rainy-windows-x64-setup.exe",
+    url: "https://github.com/ssboroo/sor-by-rainy/releases/download/v1.2.3/Sor-by-Rainy-windows-x64-setup.exe",
   });
 });
 

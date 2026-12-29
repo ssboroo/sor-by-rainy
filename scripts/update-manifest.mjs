@@ -4,12 +4,14 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DOWNLOADS = "https://github.com/Aryan-mor/sayra/releases/download";
+const DOWNLOADS = "https://github.com/ssboroo/sor-by-rainy/releases/download";
 const FILES = {
-  "windows-x86_64": "Sayra-windows-x64-setup.exe",
-  "linux-x86_64": "Sayra-linux-x64.AppImage",
-  "darwin-x86_64": "Sayra-macos-universal.app.tar.gz",
-  "darwin-aarch64": "Sayra-macos-universal.app.tar.gz",
+  "windows-x86_64-msi": "Sor-by-Rainy-windows-x64.msi",
+  "windows-x86_64-nsis": "Sor-by-Rainy-windows-x64-setup.exe",
+  "windows-x86_64": "Sor-by-Rainy-windows-x64-setup.exe",
+  "linux-x86_64": "Sor-by-Rainy-linux-x64.AppImage",
+  "darwin-x86_64": "Sor-by-Rainy-macos-universal.app.tar.gz",
+  "darwin-aarch64": "Sor-by-Rainy-macos-universal.app.tar.gz",
 };
 
 /** Builds the manifest; fails if a system has no signature, as the updater rejects such a file. */
