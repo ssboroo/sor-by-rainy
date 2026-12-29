@@ -1,0 +1,15 @@
+Sor by Rainy
+Copyright (C) 2026 Rainy — Mongolian localization and original Rainy modifications only.
+Publisher: Rainy
+Modified: 2026-12-30
+
+Based on Sayra by Aryan-mor and contributors.
+https://github.com/Aryan-mor/sayra/tree/490602df5d76253c0c87b9beb1ec37d08dc812de
+
+Changes include Mongolian user interface text and documentation, Mongolian
+first-run language selection, branding, application identity, data locations
+and the update endpoint. Original copyright notices remain in effect.
+
+Sor by Rainy is free software distributed under the GNU General Public
+License, version 3 or (at your option) any later version, without warranty.
+See LICENSE. Third-party components retain their respective licenses.

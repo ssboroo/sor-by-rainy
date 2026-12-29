@@ -1,0 +1,39 @@
+[package]
+name = "sayra"
+description = "Sayra: local, multilingual voice dictation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "sayra"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+sayra-core.workspace = true
+sayra-platform.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+log.workspace = true
+crossbeam-channel.workspace = true
+tauri = { version = "2.13", features = ["tray-icon", "image-png", "macos-private-api"] }
+tauri-plugin-single-instance = "2.5"
+tauri-plugin-autostart = "2.7"
+tauri-plugin-log = "2.10"
+tauri-plugin-opener = "2.7"
+ts-rs = "12"
+# No `zip` feature: no update is a .zip, and the zip version it needs has known vulnerabilities.
+tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls", "system-proxy"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+
+[lints]
+workspace = true

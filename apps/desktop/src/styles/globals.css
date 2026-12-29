@@ -1,0 +1,168 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-rtl: "Vazirmatn Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-brand-from: var(--brand-from);
+  --color-brand-to: var(--brand-to);
+  --color-primary-edge: var(--primary-edge);
+  --color-key-edge: var(--key-edge);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+}
+
+:root {
+  --title-bar-height: 2.75rem;
+  /* Room that title bars leave for the window buttons; none where the system draws them. */
+  --window-controls-width: 0rem;
+  --radius: 0.75rem;
+  --background: #fffdfa;
+  --foreground: #2b2723;
+  --card: #ffffff;
+  --card-foreground: #2b2723;
+  --popover: #ffffff;
+  --popover-foreground: #2b2723;
+  --primary: #ff6b5e;
+  --primary-foreground: #3a0d08;
+  --primary-edge: #cf4639;
+  --key-edge: #dccfbe;
+  --secondary: #f4eee6;
+  --secondary-foreground: #2b2723;
+  --muted: #f4eee6;
+  --muted-foreground: #6f665c;
+  --accent: #ffe9e5;
+  --accent-foreground: #b5362a;
+  --destructive: #c4283a;
+  --success: #2f9e68;
+  --warning: #c98a1b;
+  --border: #e8dfd3;
+  --input: #d5cabc;
+  --ring: #ff6b5e;
+  --sidebar: #f6f1ea;
+  --brand-from: #ff9385;
+  --brand-to: #ff6b5e;
+}
+
+.dark {
+  --background: #211f1d;
+  --foreground: #f3eee8;
+  --card: #2a2725;
+  --card-foreground: #f3eee8;
+  --popover: #2a2725;
+  --popover-foreground: #f3eee8;
+  --primary: #ff6b5e;
+  --primary-foreground: #3a0d08;
+  --primary-edge: #b83c30;
+  --key-edge: #121110;
+  --secondary: #36322f;
+  --secondary-foreground: #f3eee8;
+  --muted: #1a1816;
+  --muted-foreground: #b0a79d;
+  --accent: #46302b;
+  --accent-foreground: #ff9d92;
+  --destructive: #e5484d;
+  --success: #4fbf87;
+  --warning: #e0ac4b;
+  --border: #3a3633;
+  --input: #4b4642;
+  --ring: #ff6b5e;
+  --sidebar: #191716;
+  --brand-from: #ff9385;
+  --brand-to: #ff6b5e;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 14px;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+  }
+  input,
+  textarea,
+  [contenteditable],
+  .selectable {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  [dir="rtl"],
+  :lang(fa),
+  :lang(ar),
+  :lang(ur),
+  :lang(he) {
+    font-family: var(--font-rtl);
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--foreground) 18%, transparent);
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in oklch, var(--foreground) 30%, transparent);
+  }
+}
+
+:root:has([data-window-chrome="controls"]) {
+  --window-controls-width: 8.625rem;
+}
+
+/* The HUD window is transparent: only the pill is painted. */
+html.hud,
+html.hud body {
+  background: transparent;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
