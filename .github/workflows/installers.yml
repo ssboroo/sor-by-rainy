@@ -2,7 +2,7 @@ name: Sor desktop installers
 on:
   workflow_dispatch:
   push:
-    branches: [sor-v0.5.1]
+    branches: [sor-build-051]
 permissions:
   contents: read
 jobs:

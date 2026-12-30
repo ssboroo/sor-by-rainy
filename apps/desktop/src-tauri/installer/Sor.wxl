@@ -1,5 +1,5 @@
 <WixLocalization Culture="en-us" Codepage="65001" xmlns="http://schemas.microsoft.com/wix/2006/localization">
-<String Id="TauriLanguage">1104</String>
+<String Id="TauriLanguage">1033</String>
 <String Id="TauriCodepage">1251</String>
 <String Id="LaunchApp">Sor by Rainy-г нээх</String>
 <String Id="DowngradeErrorMessage">Илүү шинэ хувилбар суусан байна.</String>
