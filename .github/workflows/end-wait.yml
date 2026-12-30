@@ -1,0 +1,17 @@
+name: Stop obsolete macOS artifact wait
+on:
+  push:
+    branches: [sor-end-wait-052]
+permissions:
+  actions: write
+jobs:
+  done:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52721089578 --jq .head_sha)" = "85b6805acf325a76ae4a104f000394be783cbee9"
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52721089578/jobs --jq '[.jobs[] | select(.conclusion=="success")] | length')" = 2
+          gh run cancel 52721089578 -R "$GITHUB_REPOSITORY"
