@@ -1,0 +1,34 @@
+name: Publish verified Sor 0.5.1
+on:
+  push:
+    branches: [sor-publish-051]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate signed files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: c3fa7d9124dbef8e90e2f1423411a9d0e7ec439c
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52677150105 --jq '.head_sha + ":" + .conclusion')" = "$TARGET:success"
+          gh run download 52677150105 -R "$GITHUB_REPOSITORY" -D incoming -p 'Sor-by-Rainy-*'
+          cp -r release/v0.5.1 stage
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          for ext,dest in [('exe','windows-x64-setup.exe'),('msi','windows-x64.msi'),('AppImage','linux-x64.AppImage'),('deb','linux-x64.deb'),('rpm','linux-x64.rpm'),('app.tar.gz','macos-universal.app.tar.gz'),('dmg','macos-universal.dmg')]:
+              src,=Path("incoming").rglob("*."+ext)
+              shutil.copyfile(src,Path("stage")/("Sor-by-Rainy-"+dest))
+          PY
+          (cd stage && sha256sum --strict -c SHA256SUMS.txt)
+          gh release create v0.5.1 -R "$GITHUB_REPOSITORY" --target "$TARGET" --title "Sor by Rainy 0.5.1" --notes-file release/notes.md --draft stage/*
+          gh release edit v0.5.1 -R "$GITHUB_REPOSITORY" --draft=false --latest

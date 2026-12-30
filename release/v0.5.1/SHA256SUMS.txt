@@ -1,0 +1,15 @@
+0f808e6ea3f36eeaa5bc0f0ada504311900d7e1d772f637e943a24acf10d9565  Sor-by-Rainy-linux-x64.AppImage
+b485c5efd2feebadaf838beb697774266a3f7d292a871092ce000620cda9a71e  Sor-by-Rainy-linux-x64.AppImage.sig
+5e1f5f8e33e4c0aad882f24cfa08b78e60fcf18daa123bf91a0c982c701838f6  Sor-by-Rainy-linux-x64.deb
+613f19d5fb7a9064da3ced1843ecf54e47eaa6150b91bb966c3794a3c6626f0f  Sor-by-Rainy-linux-x64.deb.sig
+7ac7abab2b62c7bc94864045e995738abb79d31e07e2a3b2ecc8967dcf56f359  Sor-by-Rainy-linux-x64.rpm
+0c90e34f0d1c228eb15cca21ef997a3b0063869c574a60481411d4a6e76d4337  Sor-by-Rainy-linux-x64.rpm.sig
+fb0749d02389f5cc71af963d39ea47113e0b6229bbb917539085c20bf00978a0  Sor-by-Rainy-macos-universal.app.tar.gz
+ee83bb3b4b3c1e3e4caac116fd278a02aa629d1c7bf003218231b0ba45a776d5  Sor-by-Rainy-macos-universal.app.tar.gz.sig
+e243fafd96b228cb70ed4f5207c303fce7ccccb53f4e17d6c743cfcfa86540e7  Sor-by-Rainy-macos-universal.dmg
+9b0c48b5cd49a3c0b46d51884222a8e5b95f80d2720b57d65e62eae9e6996847  Sor-by-Rainy-macos-universal.dmg.sig
+f8f8ab99de111ecb2a303b0213bd78b169c93a2438e5cafae386430bb6c10bda  Sor-by-Rainy-windows-x64-setup.exe
+5d4d5c9469ad2713525057e9d08a3a7586920fb0c7360ef44f22e85d6907f398  Sor-by-Rainy-windows-x64-setup.exe.sig
+f4ef10941acd722e24e242cd15c6cba7c65df1ef589ea987b5c982a44b957824  Sor-by-Rainy-windows-x64.msi
+ba1dfeb278b800b24ed9abdde87541b2e0e309d991aba21ad46ff0f5d0b4389a  Sor-by-Rainy-windows-x64.msi.sig
+5574543f919e48091d73d737cfbbae6d236386e57e2dc8ca5a950c1c4215678d  latest.json

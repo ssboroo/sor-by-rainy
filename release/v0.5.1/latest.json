@@ -1,0 +1,30 @@
+{
+  "version": "0.5.1",
+  "pub_date": "2026-12-30T05:04:20.119Z",
+  "platforms": {
+    "windows-x86_64-msi": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUV2k4SHdadVBqb3NNNG5JbEFobXVUcnVoNzNPbzd4OUxoTWovd3p2bnF4QjdCSG5RNGNvOGlBNkZjTnhXQTZTRWhpTndkdis1NEk5R01naUFORklodklWNzJ4YWd4L3dNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjA3MDU5CWZpbGU6U29yLWJ5LVJhaW55LXdpbmRvd3MteDY0Lm1zaQl2ZXJzaW9uOjAuNS4xCmNSZGxudFkyRkZ4T2RQYjAvRklrNU1lZ2dyS2dhYzdJUFhmcWpXY1Z0bnp4cUVTQjNqcjczU25SR3BMMjNic2l5bTdFaTYrbyticVFLeFhtQzRxNkRnPT0K",
+      "url": "https://github.com/ssboroo/sor-by-rainy/releases/download/v0.5.1/Sor-by-Rainy-windows-x64.msi"
+    },
+    "windows-x86_64-nsis": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUV2k4SHdadVBqb2xSSWxmREJVVXFDRUsvMnhiRmI0Ti8yT2gxZVNpbnRXQVNKcFg5SEJTTmp0M3B4SmpPZzFCeWVnUUNybjVXQUp5YnUyZ0hEbVJLU0Q5QjZHWjFTV3dFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjA3MDU5CWZpbGU6U29yLWJ5LVJhaW55LXdpbmRvd3MteDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuNS4xCjUzd1ZTZHNHYUpuY3ZLUjFvd25RbVl5NW1sdW0xQUt3SnZSUXlUMFBFZWdBQU54L29OZjJzNXFJK2RiUDBWTFdnTExlaENKYU92S2RPdGFhTTRXVUNRPT0K",
+      "url": "https://github.com/ssboroo/sor-by-rainy/releases/download/v0.5.1/Sor-by-Rainy-windows-x64-setup.exe"
+    },
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUV2k4SHdadVBqb2xSSWxmREJVVXFDRUsvMnhiRmI0Ti8yT2gxZVNpbnRXQVNKcFg5SEJTTmp0M3B4SmpPZzFCeWVnUUNybjVXQUp5YnUyZ0hEbVJLU0Q5QjZHWjFTV3dFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjA3MDU5CWZpbGU6U29yLWJ5LVJhaW55LXdpbmRvd3MteDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuNS4xCjUzd1ZTZHNHYUpuY3ZLUjFvd25RbVl5NW1sdW0xQUt3SnZSUXlUMFBFZWdBQU54L29OZjJzNXFJK2RiUDBWTFdnTExlaENKYU92S2RPdGFhTTRXVUNRPT0K",
+      "url": "https://github.com/ssboroo/sor-by-rainy/releases/download/v0.5.1/Sor-by-Rainy-windows-x64-setup.exe"
+    },
+    "linux-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUV2k4SHdadVBqb21BQ1hzMFFFL25HVnEyWitvelFLejVFOVJvemU0Y2wwVFV1WEZESUt4VzVSNzJ1YkdVeGFrNWxlQ3hPT0R4bUtZeG04NHVHYzZ2ZzNPSDRDL1FHdkFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjA3MDU3CWZpbGU6U29yLWJ5LVJhaW55LWxpbnV4LXg2NC5BcHBJbWFnZQl2ZXJzaW9uOjAuNS4xCmlsa0xoN0FxazIybG44S3RZMURYT05makEzSVVGSTJCRVYyNmNWWFlURHBaaEtPZmV3NWdUQjhPNGtCd3AwZVJOeHlCTDlNZmdLQzkrZW5tcFpaNENBPT0K",
+      "url": "https://github.com/ssboroo/sor-by-rainy/releases/download/v0.5.1/Sor-by-Rainy-linux-x64.AppImage"
+    },
+    "darwin-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUV2k4SHdadVBqb29ONksvMGc2QzRNTXR4NFJ0OGJjc1h3RGtWaFdobDNwS0cwTlJlUldVWXRwZFpjNjl1dEdUVEl3Q1NhdEpYdWhMeFRIVldacmsycVNWdUdGQjBHQUFzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjA3MDU4CWZpbGU6U29yLWJ5LVJhaW55LW1hY29zLXVuaXZlcnNhbC5hcHAudGFyLmd6CXZlcnNpb246MC41LjEKMStGUFNpSmVNbHdvWjREMXBjRXV6QkpSeUtmQzZDVGwvR29aSnRVSU9YcXkvQnJUdERvSWNhSWNXV25zblpmUEFWNkhVUERsVVZrdzdwazZsaUhWQmc9PQo=",
+      "url": "https://github.com/ssboroo/sor-by-rainy/releases/download/v0.5.1/Sor-by-Rainy-macos-universal.app.tar.gz"
+    },
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUV2k4SHdadVBqb29ONksvMGc2QzRNTXR4NFJ0OGJjc1h3RGtWaFdobDNwS0cwTlJlUldVWXRwZFpjNjl1dEdUVEl3Q1NhdEpYdWhMeFRIVldacmsycVNWdUdGQjBHQUFzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NjA3MDU4CWZpbGU6U29yLWJ5LVJhaW55LW1hY29zLXVuaXZlcnNhbC5hcHAudGFyLmd6CXZlcnNpb246MC41LjEKMStGUFNpSmVNbHdvWjREMXBjRXV6QkpSeUtmQzZDVGwvR29aSnRVSU9YcXkvQnJUdERvSWNhSWNXV25zblpmUEFWNkhVUERsVVZrdzdwazZsaUhWQmc9PQo=",
+      "url": "https://github.com/ssboroo/sor-by-rainy/releases/download/v0.5.1/Sor-by-Rainy-macos-universal.app.tar.gz"
+    }
+  }
+}
