@@ -223,6 +223,12 @@ fn send(state: &AppState, control: Control) {
 }
 
 fn start(state: &Arc<AppState>, jobs: &Sender<Job>) {
+    if !crate::commands::billing::allowed() {
+        lock(&state.machine).reset();
+        open_main(&state.app, Some("settings/dictation"));
+        let _ = state.app.emit("sor-payment-required", ());
+        return;
+    }
     if !state.models_ready() {
         lock(&state.machine).reset();
         let message = if state.is_installing() {

@@ -1,0 +1,36 @@
+name: Sor QPay integration checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [sor-qpay-device]
+permissions:
+  contents: read
+jobs:
+  installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            args: --bundles deb,rpm,appimage
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - if: runner.os == 'Linux'
+        run: bash scripts/linux-deps.sh && sudo apt-get install -y rpm
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about@0.9.3
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm check-types
+      - run: cargo test --workspace --lib --locked
+      - run: pnpm --filter @apps/desktop build:web
+      - run: cargo check --locked -p sayra --bin sayra

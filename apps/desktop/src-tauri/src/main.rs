@@ -51,6 +51,7 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             app::get_bootstrap,
+            commands::billing::sor_payment,
             app::save_settings,
             app::open_settings,
             app::open_url,
