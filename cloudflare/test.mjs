@@ -53,3 +53,35 @@ assert.ok(d.bills[0].paid)
 assert.equal(d.changes.length,2)
 assert.equal((await call('api/admin','{}',{origin:'https://external.test'})).status,403)
 console.log('Dates, history and admin isolation PASS')
+const second=(data={})=>app.fetch(new Request('https://test/api/device',{method:'POST',headers:{Authorization:'Bearer '+'b'.repeat(64)},body:JSON.stringify(data)}),env).then(r=>r.json())
+const secondStart=await second({platform:'windows'})
+assert.notEqual(secondStart.reference,l.reference)
+assert.equal(secondStart.expires-secondStart.started,86400)
+assert.equal((await second({order:bill.order})).paid,false)
+db.exec("update licenses set expires=unixepoch()-1 where paid=0")
+assert.equal((await second()).active,false)
+for(const [months,amount] of [[1,11900],[12,89900]]){
+const id='pi_month_'+months
+global.fetch=async(url,o)=>{
+if(url.endsWith('intents')){assert.equal(JSON.parse(o.body).amount,amount);return Response.json({id,amount,currency:'MNT'})}
+return Response.json({id,next_action:{type:'qr',qr:{text:'trial'+months}}})
+}
+const x=await second({months})
+assert.equal(x.amount,amount)
+assert.ok(x.image.startsWith('data:image/gif;base64,'))
+const payment={...data,id,charge:'ch_'+months,amount}
+assert.equal((await send(payment)).status,200)
+const end=(await second({order:id})).expires
+assert.equal((await second()).active,true)
+assert.equal((await send(payment)).status,200)
+assert.equal((await second()).expires,end)
+assert.equal((await device()).status,200)
+}
+const history=db.prepare("select begins,ends from orders where id like 'pi_month_%' order by months").all()
+assert.equal(history[0].ends,history[1].begins)
+assert.equal((await (await device()).json()).expires,row.expires)
+console.log('PASS all three durations, trial expiry, replay, early renewal, separate devices')
+db.prepare("UPDATE licenses SET expires=? WHERE uid=?").run(Date.parse('2028-01-31T06:00:00+08:00')/1000,row.uid)
+await call('api/admin',JSON.stringify({id:row.uid,action:'extend'}))
+assert.equal((await (await device()).json()).expires,Date.parse('2028-02-29T06:00:00+08:00')/1000)
+console.log('PASS Ulaanbaatar leap-year month-end')

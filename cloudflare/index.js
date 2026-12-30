@@ -12,6 +12,13 @@ async function verified(req,secret,body){
  }
  return false
 }
+// Clamp to the last valid day of the destination month in Ulaanbaatar.
+function extendMonth(base,months){
+ const start="datetime("+base+",'unixepoch','+8 hours')"
+ const first="date("+start+",'start of month','+"+months+" months')"
+ const day="min(CAST(strftime('%d',"+start+") AS INTEGER),CAST(strftime('%d',"+first+",'+1 month','-1 day') AS INTEGER))"
+ return "unixepoch("+first+"||' '||time("+start+"),'+'||("+day+"-1)||' days','-8 hours')"
+}
 export default {async fetch(req,env){
  try{
  const u=new URL(req.url), path=u.pathname, post=req.method==="POST", db=env.DB
@@ -34,11 +41,11 @@ export default {async fetch(req,env){
  if(type==="payment_intent.succeeded"){
  const o=await sql("SELECT * FROM orders WHERE id=?",d.id).first()
  if(!o)return reply({ignored:true})
- if(d.status!=="succeeded"||d.currency!=="MNT"||o.amount!==d.amount||!d.charge)return reply({},400)
+ if(![1,6,12].includes(o.months)||d.status!=="succeeded"||d.currency!=="MNT"||o.amount!==d.amount||!d.charge)return reply({},400)
  const t=now()
  await db.batch([
  sql("UPDATE orders SET begins=max(?,(SELECT expires FROM licenses WHERE uid=orders.uid)) WHERE id=? AND paid=0",t,d.id),
- sql("UPDATE orders SET ends=unixepoch(begins,'unixepoch','+8 hours',?,'floor','-8 hours') WHERE id=? AND paid=0","+"+o.months+" months",d.id),
+ sql("UPDATE orders SET ends="+extendMonth("begins",o.months)+" WHERE id=? AND paid=0",d.id),
  sql("UPDATE licenses SET expires=(SELECT ends FROM orders WHERE id=?),paid=paid+? WHERE uid=? AND EXISTS(SELECT 1 FROM orders WHERE id=? AND paid=0)",d.id,o.amount,o.uid,d.id),
  sql("UPDATE orders SET paid=?,charge=? WHERE id=? AND paid=0",t,d.charge,d.id)])
  }
@@ -58,7 +65,8 @@ export default {async fetch(req,env){
  const device="sor_"+hash
  const {months,order,platform}=await req.json()
  if(!ready)return reply({enabled:false,prices})
- if(!months&&order===undefined)await sql("INSERT OR IGNORE INTO licenses(uid,email,code,started,expires) VALUES(?,?,?,?,?)",device,"Sor "+hash.slice(0,12),code(),now(),now()+86400).run()
+ const registered=now()
+ if(!months&&order===undefined)await sql("INSERT OR IGNORE INTO licenses(uid,email,code,started,expires) VALUES(?,?,?,?,?)",device,"Sor "+hash.slice(0,12),code(),registered,registered+86400).run()
  const os=['windows','linux','macos'].includes(platform)?platform:'—'
  if(!months&&!order)await sql("UPDATE licenses SET seen=?,platform=? WHERE uid=?",now(),os,device).run()
  const l=await sql("SELECT started,blocked,expires FROM licenses WHERE uid=?",device).first()
@@ -89,7 +97,7 @@ export default {async fetch(req,env){
  if(path==="/api/admin"&&admin){
  if(post){
  const {id,action}=await req.json()
- const change={block:"blocked=1",resume:"blocked=0",rotate:"code=lower(hex(randomblob(16)))",extend:"expires=unixepoch(max(expires,unixepoch()),'unixepoch','+1 month','floor')"}
+ const change={block:"blocked=1",resume:"blocked=0",rotate:"code=lower(hex(randomblob(16)))",extend:"expires="+extendMonth("max(expires,unixepoch())",1)}
  if(!Object.hasOwn(change,action))return reply({},400)
  await db.batch([sql("UPDATE licenses SET "+change[action]+" WHERE uid=?",id),sql("INSERT INTO audit(uid,action,at) VALUES(?,?,?)",id,action,now())])
  }
