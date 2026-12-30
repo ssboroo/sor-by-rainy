@@ -10,7 +10,7 @@ pub fn request(token: &str, payload: &Value) -> Result<Value, String> {
         .redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_secs(15))
         .build().map_err(|_| "Холболт үүссэнгүй.")?;
-    let response = client.post(concat!(env!("SOR_BILLING_ORIGIN"), "/api/device"))
+    let response = client.post("https://sor-by-rainy.ssboroostore.workers.dev/api/device")
         .bearer_auth(token)
         .header("Content-Type", "application/json")
         .body(payload.to_string())

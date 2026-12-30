@@ -23,6 +23,7 @@ export function Payment(){
     try{
       const result=await ask(undefined,order);
       setInfo(result);
+      if(result.enabled && !result.active && !modal.current?.open)show();
       if(order && result.paid){
         setInvoice(undefined);
         setMessage(result.active?"Төлбөр баталгаажлаа. Эрх идэвхжлээ.":"Төлбөр орсон. Эрхийн төлөв шалгана уу.");
@@ -60,7 +61,7 @@ export function Payment(){
     <dialog ref={modal} onClose={()=>setOpen(false)} className="m-auto w-96 max-w-full rounded-2xl border bg-card p-6 text-foreground backdrop:bg-black/40">
       <button className="float-right p-1" onClick={()=>modal.current?.close()}>Хаах</button>
       <h2 className="mb-4 text-lg font-bold">Sor by Rainy</h2>
-      <p className="text-sm">Эхний 24 цаг үнэгүй. Эрх энэ компьютерт бүртгэгдэнэ.</p>
+      <p className="text-sm">Эхний 24 цаг үнэгүй. Эрх энэ компьютерт бүртгэгдэнэ. Интернет холболт шаардлагатай.</p>
       {info?.started && <p>Бүртгэсэн · {new Date(info.started*1000).toLocaleString("mn-MN")}</p>}
       {info?.reference && <p className="text-sm">Эрхийн дугаар · {info.reference}</p>}
       {info?.expires && <p>{info.blocked?"Эрх түр зогссон":info.active?"Хүчинтэй хугацаа":"Хугацаа дууссан"} · {new Date(info.expires*1000).toLocaleString("mn-MN")}</p>}
