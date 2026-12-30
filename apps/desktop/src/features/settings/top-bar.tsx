@@ -46,10 +46,10 @@ export const TopBar = ({
       </Button>
       <span className="h-4 w-px bg-border" />
       {trail === null ? null : (
-        <p className="flex flex-1 items-center gap-1.5 ps-1 text-[13px] text-muted-foreground">
+        <p className="flex min-w-0 flex-1 items-center gap-1.5 truncate ps-1 text-[13px] text-muted-foreground">
           {trail.group}
           <ChevronRightIcon className="size-3.5" />
-          <span className="font-medium text-foreground">{trail.label}</span>
+          <span className="truncate font-medium text-foreground">{trail.label}</span>
         </p>
       )}
       <Payment />
