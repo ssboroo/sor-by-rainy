@@ -2,7 +2,7 @@ name: Sor QPay integration checks
 on:
   workflow_dispatch:
   push:
-    branches: [sor-wire-cloudflare]
+    branches: [sor-wire-device-check]
 permissions:
   contents: read
 env:

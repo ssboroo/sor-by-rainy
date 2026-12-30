@@ -36,7 +36,7 @@ pub fn device_token() -> Result<String,String> {
         return Err("Компьютерийн дугаар буруу.".into());
     }
     let input=format!("studio.rainy.sor/v1/{}/{id}", std::env::consts::OS);
-    Ok(format!("{:x}",Sha256::digest(input.as_bytes())))
+    Ok(Sha256::digest(input.as_bytes()).iter().map(|b|format!("{b:02x}")).collect::<String>())
 }
 
 #[cfg(target_os="linux")]
