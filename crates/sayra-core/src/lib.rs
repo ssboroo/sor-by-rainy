@@ -14,3 +14,4 @@ pub mod postproc;
 pub mod settings;
 pub mod store;
 pub mod sync;
+pub mod billing;
