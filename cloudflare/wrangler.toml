@@ -2,8 +2,7 @@ name = "sor-by-rainy"
 main = "index.js"
 compatibility_date = "2026-06-01"
 workers_dev = true
-
 [[d1_databases]]
 binding = "DB"
 database_name = "sor-devices"
-migrations_dir = "drizzle"
+database_id = "cc19f177-c190-49cd-9e6b-121b960a139c"

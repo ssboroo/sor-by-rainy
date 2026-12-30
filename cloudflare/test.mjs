@@ -6,12 +6,12 @@ import assert from 'node:assert/strict'
 const db=new DatabaseSync(':memory:')
 db.exec(readFileSync('drizzle/0001.sql','utf8'))
 const DB={prepare(q){return {bind(...a){return {first:()=>db.prepare(q).get(...a),run:()=>db.prepare(q).run(...a)}},all:()=>({results:db.prepare(q).all()})}},batch:arr=>arr.map(s=>s.run())}
-const env={DB,ADMIN_PASSWORD:'x'.repeat(32),WIRE_API_KEY:'fake',WIRE_WEBHOOK_SECRET:'mock'}
+const env={DB,ADMIN_PASSWORD:'x'.repeat(32),WIRE_API_KEY:'',WIRE_WEBHOOK_SECRET:'mock'}
 const call=(route,body,h={})=>app.fetch(new Request('https://test/'+route,{method:body?'POST':'GET',body,headers:{origin:'https://test',Authorization:'Basic '+btoa('rainy:'+env.ADMIN_PASSWORD),'oai-authenticated-user-email':'test',...h}}),env)
 new Function((await (await call('')).text()).split('<script>')[1].split('</script>')[0])
 const device=(data={})=>app.fetch(new Request('https://test/api/device',{method:'POST',headers:{Authorization:'Bearer '+'a'.repeat(64)},body:JSON.stringify(data)}),env)
 assert.equal((await (await device()).json()).enabled,false)
-env.WIRE_QPAY_OPERATOR='test-operator'
+env.WIRE_API_KEY='fake'
 const l=await (await device()).json()
 assert.equal(l.active,true)
 assert.equal(l.expires,(await (await device()).json()).expires)
@@ -22,8 +22,8 @@ assert.ok(!home.includes('Миний эрх')&&!home.includes('>Админ<'))
 assert.ok(home.indexOf('Windows татах')<home.indexOf('macOS татах')&&home.indexOf('macOS татах')<home.indexOf('Linux татах'))
 global.fetch=async (url,o)=>{
 const data=JSON.parse(o.body)
-if(url.endsWith('intents')){assert.equal(data.amount,59900);assert.deepEqual(data.allowed_operators,['test-operator']);return Response.json({id:'pi_test',amount:59900,currency:'MNT'})}
-assert.equal(data.operator,'test-operator')
+if(url.endsWith('intents')){assert.equal(data.amount,59900);assert.equal(data.allowed_operators,undefined);return Response.json({id:'pi_test',amount:59900,currency:'MNT'})}
+assert.equal(data.operator,undefined)
 return Response.json({id:'pi_test',next_action:{type:'qr',qr:{text:'test-qr-payload'}}})
 }
 assert.equal((await device({months:8})).status,403)

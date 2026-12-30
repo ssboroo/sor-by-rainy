@@ -57,7 +57,7 @@ export default {async fetch(req,env){
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',enc(token))),b=>b.toString(16).padStart(2,'0')).join('')
  const device="sor_"+hash
  const {months,order,platform}=await req.json()
- if(!ready||!env.WIRE_QPAY_OPERATOR)return reply({enabled:false,prices})
+ if(!ready)return reply({enabled:false,prices})
  if(!months&&order===undefined)await sql("INSERT OR IGNORE INTO licenses(uid,email,code,started,expires) VALUES(?,?,?,?,?)",device,"Sor "+hash.slice(0,12),code(),now(),now()+86400).run()
  const os=['windows','linux','macos'].includes(platform)?platform:'—'
  if(!months&&!order)await sql("UPDATE licenses SET seen=?,platform=? WHERE uid=?",now(),os,device).run()
@@ -76,10 +76,10 @@ export default {async fetch(req,env){
  if(!r.ok)throw Error()
  return r.json()
  }
- const pi=await wire("payment_intents",{amount,allowed_operators:[env.WIRE_QPAY_OPERATOR],description:"Sor by Rainy "+months+" сар",metadata:{order_id:id}})
+ const pi=await wire("payment_intents",{amount,description:"Sor by Rainy "+months+" сар",metadata:{order_id:id}})
  if(!/^pi_[a-z0-9_-]+$/i.test(pi.id)||pi.amount!==amount||pi.currency!=="MNT")return reply({},502)
  await sql("INSERT INTO orders(id,uid,amount,months,created) VALUES(?,?,?,?,?)",pi.id,device,amount,months,now()).run()
- const invoice=await wire("payment_intents/"+pi.id+"/confirm",{operator:env.WIRE_QPAY_OPERATOR})
+ const invoice=await wire("payment_intents/"+pi.id+"/confirm",{})
  const raw=invoice.next_action?.qr?.text
  if(invoice.id!==pi.id||invoice.next_action?.type!=="qr"||typeof raw!=="string"||!raw)return reply({},502)
  const qr=qrcode(0,'M');qr.addData(raw,'Byte');qr.make()
