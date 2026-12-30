@@ -2,7 +2,7 @@ name: Sor desktop installers
 on:
   workflow_dispatch:
   push:
-    branches: [sor-build-052]
+    branches: [sor-mac-052b]
 permissions:
   contents: read
 jobs:
@@ -11,16 +11,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            args: --bundles nsis,msi
           - os: macos-latest
             args: --target universal-apple-darwin --bundles app,dmg
-          - os: ubuntu-22.04
-            args: --bundles deb,rpm,appimage
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: aaf63f438c35db4a5d53d283f76b55e028eb4f6e
       - if: runner.os == 'Linux'
         run: bash scripts/linux-deps.sh && sudo apt-get install -y rpm
       - uses: pnpm/action-setup@v6
@@ -51,6 +49,14 @@ jobs:
           codesign --verify --deep --strict "Sor by Rainy.app"
           lipo "Sor by Rainy.app/Contents/MacOS/sayra" -verify_arch x86_64 arm64
           COPYFILE_DISABLE=1 tar -czf Sor-by-Rainy-macos-universal.app.tar.gz "Sor by Rainy.app"
+      - name: Test the installed macOS application
+        run: |
+          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/sor" target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          app="$RUNNER_TEMP/sor/Sor by Rainy.app"
+          codesign --verify --deep --strict "$app"
+          open "$app"
+          sleep 14
+          pgrep -x sayra
       - uses: actions/upload-artifact@v7
         with:
           name: Sor-by-Rainy-${{ runner.os }}
