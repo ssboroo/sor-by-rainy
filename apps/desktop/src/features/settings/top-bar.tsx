@@ -1,3 +1,4 @@
+import { Payment } from "./payment";
 import { ChevronRightIcon, MoonIcon, PanelLeftIcon, SunIcon } from "lucide-react";
 import type { SettingsPage } from "@/app/routes";
 import { useApp } from "@/shared/state/app-store";
@@ -51,6 +52,7 @@ export const TopBar = ({
           <span className="font-medium text-foreground">{trail.label}</span>
         </p>
       )}
+      <Payment />
       <ThemeToggle />
     </div>
   );

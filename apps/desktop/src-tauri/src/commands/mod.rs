@@ -7,6 +7,7 @@
 
 pub mod app;
 pub mod audio;
+pub mod billing;
 pub mod history;
 pub mod models;
 pub mod transcript;
