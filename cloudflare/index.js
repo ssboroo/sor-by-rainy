@@ -82,13 +82,14 @@ export default {async fetch(req,env){
  const amount=prices[months],id=code()
  async function wire(route,body){
  phase=route==="payment_intents"?"create":"confirm"
- const r=await fetch("https://api.wire.mn/v1/"+route,{method:"POST",redirect:"error",headers:{Authorization:"Bearer "+env.WIRE_API_KEY,"Content-Type":"application/json","Idempotency-Key":id+(route==="payment_intents"?"-pi":"-confirm")},body:JSON.stringify(body)})
+ const r=await fetch("https://api.wire.mn/v1/"+route,{method:"POST",redirect:"manual",headers:{Authorization:"Bearer "+env.WIRE_API_KEY,"Content-Type":"application/json","Idempotency-Key":id+(route==="payment_intents"?"-pi":"-confirm")},body:JSON.stringify(body)})
  if(!r.ok){
  const err=await r.json().catch(()=>({}))
  const c=err.error?.code
  phase+="-"+r.status+(/^[a-z_]{1,42}$/.test(c)?"-"+c:"")
  throw Error()
  }
+ phase+="-decode-"+r.status
  return r.json()
  }
  const pi=await wire("payment_intents",{amount,description:"Sor by Rainy "+months+" сар",metadata:{order_id:id}})
