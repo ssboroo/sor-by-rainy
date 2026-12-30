@@ -1,0 +1,9 @@
+{
+  "name": "sor-by-rainy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --check index.js",
+    "test": "node test.mjs"
+  }
+}
