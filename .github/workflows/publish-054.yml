@@ -1,0 +1,37 @@
+name: Publish verified Sor 0.5.4
+on:
+  push:
+    branches: [sor-publish-054]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate signed files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: 7789c6fdaf0f8397e07277ec80113e801c13bbfb
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52774064054 --jq .head_sha)" = "$TARGET"
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52774425290 --jq '.head_sha + ":" + .conclusion')" = "fe897dd7362a5236595d065913b190fdb666cc1f:success"
+          gh run download 52774064054 -R "$GITHUB_REPOSITORY" -D incoming/Windows -n Sor-by-Rainy-Windows
+          gh run download 52774064054 -R "$GITHUB_REPOSITORY" -D incoming/Linux -n Sor-by-Rainy-Linux
+          gh run download 52774425290 -R "$GITHUB_REPOSITORY" -D incoming/macOS -n Sor-by-Rainy-macOS
+          cp -r release/v0.5.4 stage
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          for ext,dest in [('exe','windows-x64-setup.exe'),('msi','windows-x64.msi'),('AppImage','linux-x64.AppImage'),('deb','linux-x64.deb'),('rpm','linux-x64.rpm'),('app.tar.gz','macos-universal.app.tar.gz'),('dmg','macos-universal.dmg')]:
+              src,=Path("incoming").rglob("*."+ext)
+              shutil.copyfile(src,Path("stage")/("Sor-by-Rainy-"+dest))
+          PY
+          (cd stage && sha256sum --strict -c SHA256SUMS.txt)
+          gh release create v0.5.4 -R "$GITHUB_REPOSITORY" --target "$TARGET" --title "Sor by Rainy 0.5.4" --notes-file release/notes.md --draft stage/*
+          gh release edit v0.5.4 -R "$GITHUB_REPOSITORY" --draft=false --latest
