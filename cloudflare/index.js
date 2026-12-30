@@ -24,17 +24,71 @@ export default {async fetch(req,env){
  try{
  const u=new URL(req.url), path=u.pathname, post=req.method==="POST", db=env.DB
  const sql=(q,...a)=>a.length?db.prepare(q).bind(...a):db.prepare(q)
- const protectedPath=path==="/admin"||path==="/api/admin"
- if(protectedPath){
- if(env.ADMIN_PASSWORD && env.ADMIN_PASSWORD.length<24)return reply({},403)
- const digest=x=>crypto.subtle.digest("SHA-256",enc(x))
- const a=new Uint8Array(await digest(req.headers.get('Authorization')||''))
- const b=env.ADMIN_PASSWORD ? new Uint8Array(await digest('Basic '+btoa('rainy:'+env.ADMIN_PASSWORD))) : Uint8Array.from('360e0dbcc86d9f442c4732bcf4d517237a8783cb9ef9a4cf6f16f369c8666793'.match(/../g),x=>parseInt(x,16))
- let diff=0
- for(let i=0;i<32;i++)diff|=a[i]^b[i]
- if(diff)return new Response(null,{status:401,headers:{"WWW-Authenticate":'Basic realm="Sor"', "Cache-Control":"no-store"}})
+ if(path==='/admin/')return Response.redirect(u.origin+'/admin',302)
+ const admin=path==='/admin'||path==='/api/admin'||path.startsWith('/api/admin/')
+ let ownerName=''
+ if(admin){
+ if(post&&req.headers.get('Origin')!==u.origin)return reply({},403)
+ await sql("CREATE TABLE IF NOT EXISTS sor_owner(id INTEGER PRIMARY KEY CHECK(id=1),name TEXT,salt TEXT,verifier TEXT,revision INTEGER)").run()
+ await sql("CREATE TABLE IF NOT EXISTS sor_sessions(token TEXT PRIMARY KEY,revision INTEGER,expires INTEGER)").run()
+ const owner=await sql("SELECT * FROM sor_owner WHERE id=?",1).first()
+ ownerName=owner?.name??'rainy'
+ const revision=owner?.revision??0
+ const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')
+ const digest=async x=>hex(await crypto.subtle.digest('SHA-256',enc(x)))
+ const derive=async (value,salt)=>{
+ const key=await crypto.subtle.importKey('raw',enc(value),'PBKDF2',false,['deriveBits'])
+ return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:100000,salt:enc(salt)},key,256))
  }
- const admin=protectedPath,ready=!!(env.WIRE_API_KEY&&env.WIRE_WEBHOOK_SECRET)
+ const valid=async (name,pw)=>{
+ if(typeof name!=='string'||name!==ownerName||typeof pw!=='string'||pw.length>256)return false
+ const a=owner?await derive(pw,owner.salt):await digest('Basic '+btoa(String.fromCharCode(...enc('rainy:'+pw))))
+ const b=owner?owner.verifier:env.ADMIN_PASSWORD?await digest('Basic '+btoa('rainy:'+env.ADMIN_PASSWORD)):'360e0dbcc86d9f442c4732bcf4d517237a8783cb9ef9a4cf6f16f369c8666793'
+ let diff=0
+ for(let i=0;i<64;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i)
+ return diff===0
+ }
+ const token=req.headers.get('cookie')?.match(/(?:^|; *)__Host-sor=([a-f0-9]{64})(?:;|$)/)?.[1]
+ const hash=token&&await digest(token)
+ const session=hash&&await sql('SELECT revision FROM sor_sessions WHERE token=? AND expires>?',hash,now()).first()
+ const cookie=(value,age)=>Response.json({ok:true},{headers:{'Cache-Control':'no-store','Set-Cookie':'__Host-sor='+value+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+age}})
+ if(post&&path==='/api/admin/login'){
+ await sql("CREATE TABLE IF NOT EXISTS sor_login_limits(client TEXT PRIMARY KEY,until_at INTEGER,tries INTEGER)").run()
+ const client=await digest(req.headers.get("CF-Connecting-IP")||"local")
+ const t=now()
+ await sql("DELETE FROM sor_login_limits WHERE until_at<=?",t).run()
+ await sql("INSERT INTO sor_login_limits VALUES(?,?,1) ON CONFLICT(client) DO UPDATE SET tries=tries+1",client,t+300).run()
+ if((await sql("SELECT tries FROM sor_login_limits WHERE client=?",client).first())?.tries>10)return reply({error:"5 минутын дараа дахин оролдоно уу."},429)
+ const {name,password}=await req.json()
+ if(!await valid(name,password))return reply({error:'Нэвтрэх нэр эсвэл нууц үг буруу байна.'},401)
+ await sql("DELETE FROM sor_login_limits WHERE client=?",client).run()
+ const sid=code()+code()
+ await db.batch([sql('DELETE FROM sor_sessions WHERE expires<=?',now()),sql('INSERT INTO sor_sessions VALUES(?,?,?)',await digest(sid),revision,now()+28800)])
+ return cookie(sid,28800)
+ }
+ if(post&&path==='/api/admin/logout'){
+ if(hash)await sql('DELETE FROM sor_sessions WHERE token=?',hash).run()
+ return cookie('',0)
+ }
+ if(session?.revision!==revision){
+ if(path==='/admin')return new Response(loginPage,{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','X-Frame-Options':'DENY'}})
+ return reply({},401)
+ }
+ if(post&&path==='/api/admin/account'){
+ const {name,current,password,confirm}=await req.json()
+ if(!await valid(ownerName,current))return reply({error:'Одоогийн нууц үг буруу байна.'},403)
+ if(typeof name!=='string'||!/^[\p{L}\p{N}_.@-]{3,64}$/u.test(name))return reply({error:'Нэр 3–64 тэмдэгттэй байна. Үсэг, тоо, цэг, зураас, @ ашиглана уу.'},400)
+ if(typeof password!=='string'||password!==confirm||(password&&(password.length<12||password.length>256)))return reply({error:'Шинэ нууц үг 12–256 тэмдэгттэй, давтан оруулсан утгатай таарах ёстой.'},400)
+ if(!password&&name===ownerName)return reply({error:'Шинэ нэр эсвэл шинэ нууц үг оруулна уу.'},400)
+ const salt=code()
+ const saved=await sql('INSERT INTO sor_owner VALUES(1,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,salt=excluded.salt,verifier=excluded.verifier,revision=excluded.revision WHERE sor_owner.revision=?',name,salt,await derive(password||current,salt),revision+1,revision).run()
+ if((saved.meta?.changes??saved.changes)!==1)return reply({},409)
+ await sql('DELETE FROM sor_sessions WHERE revision<=?',revision).run()
+ return cookie('',0)
+ }
+ if(path==='/api/admin/account')return reply({name:ownerName})
+ }
+ const ready=!!(env.WIRE_API_KEY&&env.WIRE_WEBHOOK_SECRET)
  if(path==="/api/wire"&&post){
  const raw=await req.text()
  if(!await verified(req,env.WIRE_WEBHOOK_SECRET,raw))return reply({},401)
@@ -58,7 +112,7 @@ export default {async fetch(req,env){
  const bytes=Uint8Array.from(atob(payload),c=>c.charCodeAt(0))
  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':type,'X-Content-Type-Options':'nosniff','Permissions-Policy':'microphone=(), camera=()','Cache-Control':'private,max-age=60'}})
  }
- if(path==="/"||path==="/admin")return new Response(page,{headers:{"Content-Type":"text/html;charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer"}})
+ if(path==="/"||path==="/admin")return new Response(page,{headers:{"Content-Type":"text/html;charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY"}})
   if(path==="/api/device"&&post){
  const token=req.headers.get("Authorization")?.match(/^Bearer ([a-f0-9]{64})$/)?.[1]
  if(!token||req.headers.get("Origin"))return reply({},403)
@@ -119,6 +173,14 @@ export default {async fetch(req,env){
  return reply({},403)
  }catch{return reply({phase,error:"Хүсэлт амжилтгүй. Дахин оролдоно уу."},503)}
 }}
+const loginPage=`<!doctype html><html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sor by Rainy · Удирдлага</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:linear-gradient(135deg,#edf4ff,white);color:#0b1937;font:16px system-ui}form{width:min(400px,92vw);background:white;border:1px solid #dfebff;border-radius:24px;padding:32px;box-shadow:0 28px 80px #123df514}b{color:#123df5}h1{font-size:26px;margin:12px 0 26px}input,button{font:inherit;border:1px solid #cad9ed;padding:13px;width:100%;border-radius:12px;margin:7px 0 18px}button{background:#123df5;color:white;cursor:pointer;font-weight:600}p{font-size:14px}</style>
+<form id="login" method="post"><b>Sor by Rainy</b><h1>Админ нэвтрэх</h1><label>Нэвтрэх нэр<input name="name" autocomplete="username" required maxlength="64"></label><label>Нууц үг<input name="password" autocomplete="current-password" type="password" required maxlength="256"></label><button>Нэвтрэх</button><p role="status" id="notice"></p></form>
+<script>
+const form=document.querySelector('form'),notice=document.querySelector('#notice')
+if(location.search==='?changed')notice.textContent='Мэдээлэл шинэчлэгдлээ. Дахин нэвтэрнэ үү.'
+form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button');b.disabled=true;try{const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});if(r.ok)location.replace('/admin');else notice.textContent=(await r.json()).error||'Дахин оролдоно уу.'}catch{notice.textContent='Холболтоо шалгана уу.'}finally{b.disabled=false}}
+</script></html>`
 const page=`<!doctype html><html lang=mn><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sor by Rainy · Монгол яриаг бичвэрт</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#0b1937;--accent:#123df5;--sub:#526383;--border:#dbe4f5;--paper:#ffffff;scroll-behavior:smooth}
@@ -169,7 +231,7 @@ h3{margin:0}.price{font-size:37px;letter-spacing:-.05em;font-weight:bold;margin-
 footer{padding:32px 0;flex-wrap:wrap;gap:18px}footer b{margin-right:auto}
 dialog{width:min(530px,95%);max-height:86svh;overflow:auto}dialog::backdrop{background:#10204880;backdrop-filter:blur(6px)}.close{float:right;padding:4px 10px}code{overflow-wrap:anywhere}#msg{color:var(--accent)}
 #matches{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}#matches div{background:var(--paper);padding:8px}
-#admin{padding:50px 0}#stats{margin-top:30px}.row{flex-wrap:wrap}.entry{margin-top:12px;overflow-wrap:anywhere}.entry button{margin:0;width:auto}.entry div{margin-right:auto}input{max-width:100%}
+#account input{display:block;width:100%;padding:12px;border-radius:10px;border:1px solid #cad9ed;margin-top:6px}#admin{padding:50px 0}#stats{margin-top:30px}.row{flex-wrap:wrap}.entry{margin-top:12px;overflow-wrap:anywhere}.entry button{margin:0;width:auto}.entry div{margin-right:auto}input{max-width:100%}
 @media(max-width:1090px){.links{gap:17px}.hero{padding:46px 0;grid-template-columns:37% 60%}.tabbar button,.switch button{font-size:13px;padding:9px 11px}.live span{display:none}.row{gap:11px}.grid{gap:15px}.card{padding:20px}}
 @media(max-width:900px){.links{display:none}.hero,#keysDemo,#langs{display:flex;flex-direction:column;gap:38px}.intro{text-align:center}.intro p{margin:14px auto}.row{justify-content:center}.product{width:100%}.unlimited{margin-top:18px}.hero{padding:40px 0}.chapter{padding:54px 0}#langs p{max-width:100%}#langs h2 br{display:none}#langs h2 br:after{content:' '}.grid{grid-template-columns:1fr}#langs h2{font-size:32px}.note{gap:4px}nav{gap:10px;height:71px}.brand{font-size:24px;gap:5px}.brand svg{width:29px}.brand small,nav a{font-size:13px}#mine{padding:8px 11px}.tabbar{gap:0;flex-wrap:wrap}.tabbar button{font-size:12px;padding:8px}.frame{border-radius:12px}.live{margin-top:2px}.hero:before{inset:-71px calc(50% - 50vw) 0}.intro p{font-size:16px}.switch button{font-size:12px;padding:8px}#matches{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -218,7 +280,16 @@ button:not(.pale):not(.close):not(#big):not(.tabbar button):not(.switch button):
 <div><div id=combos></div><p id=keyhint aria-live=polite></p></div></section>
 <section class=chapter id=plans><div class=eyebrow>Эхний 24 цаг үнэгүй · Автоматаар сунгахгүй</div><h2>Ярианы хязгааргүй.</h2><p>Бүх багцад хүссэн хэмжээгээрээ ярьж бичнэ. Зөвхөн ашиглах хугацаагаа сонгоорой.</p><div class=grid id=cards></div><p>Програмын «QPay · Багц» цэснээс хугацаагаа сонгоно. Дэлгэц дээр гарсан QR кодыг банкны апп-аар уншуулж төлнө. Төлбөр баталгаажмагц энэ компьютерийн эрх автоматаар нээгдэнэ.</p></section>
 </section>
-<section hidden id=admin><h2>Компьютер ба төлбөр</h2><p>Улаанбаатарын цаг · UTC+8</p><div class=grid id=stats></div><br><div class=row><input id=search placeholder="Компьютер, төлбөрийн дугаар"><button id=refresh class=pale>Шинэчлэх</button></div><div id=rows></div></section>
+<section hidden id=admin><div class=row style="margin-bottom:20px"><button class=pale id=accountBtn>Нэвтрэх тохиргоо</button><button class=pale id=logout>Гарах</button></div>
+<dialog id=account><form id=accountForm method=post style="width:min(380px,76vw);display:grid;gap:12px;text-align:left">
+<h3>Нэвтрэх мэдээлэл</h3>
+<label>Нэвтрэх нэр<input name=name required autocomplete=username minlength=3 maxlength=64></label>
+<label>Одоогийн нууц үг<input name=current required type=password autocomplete=current-password></label>
+<label>Шинэ нууц үг<input name=password type=password autocomplete=new-password minlength=12 maxlength=256 placeholder="Солихгүй бол хоосон үлдээнэ"></label>
+<label>Шинэ нууц үг давтах<input name=confirm type=password autocomplete=new-password maxlength=256></label>
+<small>Хадгалахад бүх төхөөрөмжөөс гарна. Шинэ мэдээллээрээ дахин нэвтэрнэ үү.</small>
+<p role=status id=accountMsg></p><div class=row><button type=button class=pale id=accountCancel>Цуцлах</button><button>Хадгалах</button></div></form></dialog>
+<h2>Компьютер ба төлбөр</h2><p>Улаанбаатарын цаг · UTC+8</p><div class=grid id=stats></div><br><div class=row><input id=search placeholder="Компьютер, төлбөрийн дугаар"><button id=refresh class=pale>Шинэчлэх</button></div><div id=rows></div></section>
 <footer><b>Sor by Rainy</b><a href="mailto:business@rainy.studio">business@rainy.studio</a><a href="https://t.me/boroobro">@boroobro</a><a href="tel:+97690220101">90220101</a><a href="/licenses">Лицензүүд</a></footer><dialog class=focusView id=expand><button class="close pale" id=exit>Хаах</button><h3>Sor by Rainy</h3><div id=full></div></dialog>
 <dialog id=box><button class="pale close" id=closebox>✕</button><div id=detail></div><p id=msg></p></dialog></main>
 <script>
@@ -228,6 +299,7 @@ function show(html){$('detail').innerHTML=html;$('msg').textContent='';$('box').
 $('closebox').onclick=()=>$('box').close()
 async function api(path,body){
 const r=await fetch('/api/'+path,body?{method:'POST',body:JSON.stringify(body)}:{}),d=await r.json()
+if(r.status===401){location.replace('/admin');throw Error('session')}
 if(!r.ok){show(r.status===401?'<a href="/signin-with-chatgpt?return_to=/" target="_top">Нэвтрэх</a>':'Хандах эрхгүй эсвэл үйлчилгээ түр боломжгүй.');$('msg').textContent=d.error||'';throw Error('api')}
 return d}
 async function refresh(body){list=await api('admin',body);render()}
@@ -253,7 +325,26 @@ if(!$('rows').children.length)$('rows').textContent='Лиценз олдсонг
 $('search').oninput=render;$('refresh').onclick=()=>refresh()
 async function init(){
 me={prices:{1:11900,6:59900,12:89900}}
-if(location.pathname==='/admin'){$('home').hidden=true;$('admin').hidden=false;return refresh()}
+if(location.pathname==='/admin'){$('logout').onclick=async()=>{const r=await fetch('/api/admin/logout',{method:'POST'});if(r.ok)location.replace('/admin')}
+$('accountCancel').onclick=()=>$('account').close()
+$('accountBtn').onclick=async()=>{
+ const a=await api('admin/account')
+ $('accountForm').reset()
+ $('accountForm').elements.namedItem('name').value=a.name
+ $('accountMsg').textContent=''
+ $('account').showModal()
+}
+$('accountForm').onsubmit=async e=>{
+ e.preventDefault()
+ const payload=Object.fromEntries(new FormData(e.target))
+ try{
+ const r=await fetch('/api/admin/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+ if(r.ok)location.replace('/admin?changed')
+ else if(r.status===401)location.replace('/admin')
+ else $('accountMsg').textContent=(await r.json()).error||'Дахин оролдоно уу.'
+ }catch{$('accountMsg').textContent='Холболтоо шалгана уу.'}
+}
+$('home').hidden=true;$('admin').hidden=false;return refresh()}
 $('cards').innerHTML=[1,6,12].map(n=>'<article class="card '+(n===12?'best':'')+'">'+(n>1?'<span class=tag>'+Math.round(100*(1-me.prices[n]/(me.prices[1]*n)))+'% хэмнэнэ</span>':'')+'<h3>'+(n===12?'1 жил':n+' сар')+'</h3><div class=price>'+money(me.prices[n])+'</div><small>Сард '+money(Math.round(me.prices[n]/n))+'</small></article>').join('')
 }
 const codes=["am","ar","be","bg","sr","hr","bs","sl","mk","bn","el","en","es","it","pt","fa","km","ru","uk","fr","de","gu","pa","si","or","as","he","hi","mr","ur","hu","fi","et","id","ms","ja","ka","hy","kk","ky","ko","ku","lt","lv","mn","my","nl","sv","no","da","is","af","pl","cs","sk","ro","sq","ta","te","kn","ml","tg","th","lo","tk","tr","az","tt","ba","uz","vi","yue","zh"]

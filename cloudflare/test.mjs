@@ -5,9 +5,10 @@ import {createHmac} from 'node:crypto'
 import assert from 'node:assert/strict'
 const db=new DatabaseSync(':memory:')
 db.exec(readFileSync('drizzle/0001.sql','utf8'))
-const DB={prepare(q){return {bind(...a){return {first:()=>db.prepare(q).get(...a),run:()=>db.prepare(q).run(...a)}},all:()=>({results:db.prepare(q).all()})}},batch:arr=>arr.map(s=>s.run())}
+const DB={prepare(q){return {run:()=>db.exec(q),bind(...a){return {first:()=>db.prepare(q).get(...a),run:()=>db.prepare(q).run(...a)}},all:()=>({results:db.prepare(q).all()})}},batch:arr=>arr.map(s=>s.run())}
 const env={DB,ADMIN_PASSWORD:'x'.repeat(32),WIRE_API_KEY:'',WIRE_WEBHOOK_SECRET:'mock'}
-const call=(route,body,h={})=>app.fetch(new Request('https://test/'+route,{method:body?'POST':'GET',body,headers:{origin:'https://test',Authorization:'Basic '+btoa('rainy:'+env.ADMIN_PASSWORD),'oai-authenticated-user-email':'test',...h}}),env)
+let session=''
+const call=(route,body,h={})=>app.fetch(new Request('https://test/'+route,{method:body?'POST':'GET',body,headers:{origin:'https://test',cookie:session,'oai-authenticated-user-email':'test',...h}}),env)
 new Function((await (await call('')).text()).split('<script>')[1].split('</script>')[0])
 const device=(data={})=>app.fetch(new Request('https://test/api/device',{method:'POST',headers:{Authorization:'Bearer '+'a'.repeat(64)},body:JSON.stringify(data)}),env)
 assert.equal((await (await device()).json()).enabled,false)
@@ -15,8 +16,14 @@ env.WIRE_API_KEY='fake'
 const l=await (await device()).json()
 assert.equal(l.active,true)
 assert.equal(l.expires,(await (await device()).json()).expires)
-assert.equal((await call('admin',null,{Authorization:''})).status,401)
+assert.match(await (await call('admin')).text(),/Админ нэвтрэх/)
 assert.equal((await call('api/admin',null,{Authorization:''})).status,401)
+const login=(name,password)=>call('api/admin/login',JSON.stringify({name,password}))
+const first=await login('rainy',env.ADMIN_PASSWORD)
+assert.equal(first.status,200)
+session=first.headers.get('set-cookie').split(';')[0]
+assert.match(session,/^__Host-sor=[a-f0-9]{64}$/)
+new Function((await (await call('admin')).text()).split('<script>')[1].split('</script>')[0])
 const home=await (await call('')).text()
 assert.ok(!home.includes('Миний эрх')&&!home.includes('>Админ<'))
 assert.ok(home.indexOf('Windows татах')<home.indexOf('macOS татах')&&home.indexOf('macOS татах')<home.indexOf('Linux татах'))
@@ -85,3 +92,19 @@ db.prepare("UPDATE licenses SET expires=? WHERE uid=?").run(Date.parse('2028-01-
 await call('api/admin',JSON.stringify({id:row.uid,action:'extend'}))
 assert.equal((await (await device()).json()).expires,Date.parse('2028-02-29T06:00:00+08:00')/1000)
 console.log('PASS Ulaanbaatar leap-year month-end')
+const account=(name,current,password='',confirm=password)=>call('api/admin/account',JSON.stringify({name,current,password,confirm}))
+assert.equal((await account('new','bad')).status,403)
+assert.equal((await account('new',env.ADMIN_PASSWORD,'short')).status,400)
+assert.equal((await account('new',env.ADMIN_PASSWORD,'secure-testing-123','different')).status,400)
+assert.equal((await account('Бороо',env.ADMIN_PASSWORD)).status,200)
+assert.equal((await call('api/admin')).status,401)
+assert.equal((await login('rainy',env.ADMIN_PASSWORD)).status,401)
+session=(await login('Бороо',env.ADMIN_PASSWORD)).headers.get('set-cookie').split(';')[0]
+assert.equal((await account('Бороо',env.ADMIN_PASSWORD,'secure-testing-123')).status,200)
+assert.equal((await login('Бороо',env.ADMIN_PASSWORD)).status,401)
+assert.equal((await call('api/admin')).status,401)
+session=(await login('Бороо','secure-testing-123')).headers.get('set-cookie').split(';')[0]
+assert.equal((await call('api/admin')).status,200)
+await call('api/admin/logout','{}')
+assert.equal((await call('api/admin')).status,401)
+console.log('PASS rename, password change, old login revoked, logout')
