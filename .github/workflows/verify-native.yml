@@ -1,0 +1,64 @@
+name: Verify Sor packages
+on:
+  push:
+    branches: [sor-check-051]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  native:
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Fetch verified build from this repository
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/52677150105 --jq .head_sha)" = "c3fa7d9124dbef8e90e2f1423411a9d0e7ec439c"
+          for i in {1..32}; do
+            if gh run download 52677150105 -R "$GITHUB_REPOSITORY" -n "Sor-by-Rainy-$RUNNER_OS" -D pkg; then exit 0; fi
+            sleep 20
+          done
+          exit 1
+      - name: Check Windows installers and native window
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Get-ChildItem pkg -Recurse -Filter *setup.exe | Select-Object -First 1).FullName
+          $msi = (Get-ChildItem pkg -Recurse -Filter *.msi | Select-Object -First 1).FullName
+          if (!$msi -or !$setup) {throw "Missing installer"}
+          Start-Process -FilePath $setup -ArgumentList '/S' -Wait
+          $file = Get-ChildItem "$env:LOCALAPPDATA\Sor by Rainy" -Recurse -Filter sayra.exe | Select-Object -First 1
+          $app = Start-Process $file.FullName -PassThru
+          Start-Sleep -Seconds 14
+          $app.Refresh()
+          if ($app.HasExited -or $app.MainWindowHandle -eq 0) {throw "No native window"}
+          Write-Host $app.MainWindowTitle
+          Stop-Process -Id $app.Id
+          $app.WaitForExit()
+          Start-Process (Join-Path $file.DirectoryName 'uninstall.exe') -ArgumentList '/S' -Wait
+          Start-Sleep -Seconds 3
+          if (Test-Path $file.FullName) {throw 'Uninstall failed'}
+      - name: Verify Linux application
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xdotool libxdo3 ./pkg/target/release/bundle/deb/*.deb
+          xvfb-run -a dbus-run-session -- bash -ec 'sayra & pid=$!; sleep 14; kill -0 "$pid"; xdotool search --onlyvisible --name "Sor by Rainy" getwindowname; kill "$pid"'
+      - name: Verify signed universal macOS application
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach -readonly -nobrowse -mountpoint "$RUNNER_TEMP/sor" pkg/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          app="$RUNNER_TEMP/sor/Sor by Rainy.app"
+          codesign --verify --deep --strict "$app"
+          lipo "$app/Contents/MacOS/sayra" -verify_arch x86_64 arm64
+          open "$app"
+          sleep 14
+          pgrep -x sayra
